@@ -1,9 +1,21 @@
-import express from 'express';
+import { PrismaClient } from '@prisma/client';
 
-const app = express();
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok' });
+import { createApp } from './app.js';
+import { loadEnv } from './config/env.js';
+import { createPrismaContainer } from './container.js';
+
+const env = loadEnv();
+const prisma = new PrismaClient();
+const app = createApp(createPrismaContainer(prisma, env), { corsOrigin: env.CORS_ORIGIN });
+
+const server = app.listen(env.PORT, () => {
+  console.info(`API da Loja de Maquiagens em http://localhost:${env.PORT}/api`);
 });
 
-const port = Number(process.env.PORT ?? 3333);
-app.listen(port, () => console.info(`API ouvindo na porta ${port}`));
+async function shutdown(): Promise<void> {
+  server.close();
+  await prisma.$disconnect();
+  process.exit(0);
+}
+process.on('SIGINT', () => void shutdown());
+process.on('SIGTERM', () => void shutdown());
