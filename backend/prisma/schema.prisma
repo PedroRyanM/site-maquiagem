@@ -70,7 +70,8 @@ model Category {
 
 model Brand {
   id        String    @id @default(uuid())
-  name      String    @unique
+  name      String
+  slug      String    @unique
   createdAt DateTime  @default(now()) @map("created_at")
   products  Product[]
 

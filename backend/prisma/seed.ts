@@ -281,7 +281,7 @@ async function main(): Promise<void> {
   }
   const brandIds = new Map<string, string>();
   for (const name of brands) {
-    const b = await prisma.brand.create({ data: { name } });
+    const b = await prisma.brand.create({ data: { name, slug: slugify(name) } });
     brandIds.set(name, b.id);
   }
   const tagIds = new Map<string, string>();
