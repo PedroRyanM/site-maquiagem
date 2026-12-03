@@ -3,12 +3,14 @@ import type {
   IStockMovementRepository,
   IStockWriter,
 } from './IInventoryRepositories.js';
+import type { IOrderRepository } from './IOrderRepository.js';
 
 /** Repositórios disponíveis DENTRO de uma transação (todos usam a mesma conexão). */
 export interface TransactionalRepositories {
   stock: IStockWriter;
   stockMovements: IStockMovementRepository;
   customers: ICustomerRepository;
+  orders: IOrderRepository;
 }
 
 /**

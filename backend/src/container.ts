@@ -4,16 +4,19 @@ import type { Env } from './config/env.js';
 import { AuthController } from './controllers/AuthController.js';
 import { CustomerController } from './controllers/CustomerController.js';
 import { InventoryController } from './controllers/InventoryController.js';
+import { OrderController } from './controllers/OrderController.js';
 import { ProductController } from './controllers/ProductController.js';
 import { TaxonomyController } from './controllers/TaxonomyController.js';
 import { UserController } from './controllers/UserController.js';
 import { type PricingStrategy, createPricingStrategy } from './domain/pricing/PricingStrategy.js';
+import { OrderStatusMachine } from './domain/orders/OrderStatusMachine.js';
 import { createStockOperations } from './domain/stock/StockOperation.js';
 import type { IProductRepository, ITaxonomyRepository } from './interfaces/ICatalogRepositories.js';
 import type {
   ICustomerRepository,
   IStockMovementRepository,
 } from './interfaces/IInventoryRepositories.js';
+import type { IOrderRepository } from './interfaces/IOrderRepository.js';
 import type { IUnitOfWork } from './interfaces/IUnitOfWork.js';
 import type { IUserRepository } from './interfaces/IUserRepository.js';
 import type { IPasswordHasher, ITokenService } from './interfaces/security.js';
@@ -21,6 +24,7 @@ import {
   PrismaCustomerRepository,
   PrismaStockMovementRepository,
 } from './repositories/prisma/PrismaInventoryRepositories.js';
+import { PrismaOrderRepository } from './repositories/prisma/PrismaOrderRepository.js';
 import { PrismaProductRepository } from './repositories/prisma/PrismaProductRepository.js';
 import {
   PrismaBrandRepository,
@@ -32,6 +36,7 @@ import { PrismaUserRepository } from './repositories/prisma/PrismaUserRepository
 import { AuthService } from './services/AuthService.js';
 import { CustomerService } from './services/CustomerService.js';
 import { InventoryService } from './services/InventoryService.js';
+import { OrderService } from './services/OrderService.js';
 import { ProductService } from './services/ProductService.js';
 import { TaxonomyService } from './services/TaxonomyService.js';
 import { UserService } from './services/UserService.js';
@@ -47,6 +52,7 @@ export interface Repositories {
   products: IProductRepository;
   stockMovements: IStockMovementRepository;
   customers: ICustomerRepository;
+  orders: IOrderRepository;
   unitOfWork: IUnitOfWork;
 }
 
@@ -62,6 +68,7 @@ export interface Infrastructure {
  * Os testes chamam `createContainer` com repositórios em memória.
  */
 export function createContainer(repos: Repositories, infra: Infrastructure) {
+  const stockOperations = createStockOperations();
   const services = {
     auth: new AuthService(repos.users, infra.hasher, infra.tokens),
     users: new UserService(repos.users, infra.hasher),
@@ -75,12 +82,15 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
       repos.tags,
       infra.pricing,
     ),
-    inventory: new InventoryService(
-      repos.unitOfWork,
-      repos.stockMovements,
-      createStockOperations(),
-    ),
+    inventory: new InventoryService(repos.unitOfWork, repos.stockMovements, stockOperations),
     customers: new CustomerService(repos.customers),
+    orders: new OrderService(
+      repos.orders,
+      repos.products,
+      repos.unitOfWork,
+      new OrderStatusMachine(),
+      stockOperations,
+    ),
   };
 
   const controllers = {
@@ -92,6 +102,7 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
     products: new ProductController(services.products),
     inventory: new InventoryController(services.inventory),
     customers: new CustomerController(services.customers),
+    orders: new OrderController(services.orders),
   };
 
   return { repos, infra, services, controllers };
@@ -110,6 +121,7 @@ export function createPrismaContainer(prisma: PrismaClient, env: Env): Container
       products: new PrismaProductRepository(prisma),
       stockMovements: new PrismaStockMovementRepository(prisma),
       customers: new PrismaCustomerRepository(prisma),
+      orders: new PrismaOrderRepository(prisma),
       unitOfWork: new PrismaUnitOfWork(prisma),
     },
     {

@@ -6,7 +6,10 @@ import { createPrismaContainer } from './container.js';
 
 const env = loadEnv();
 const prisma = new PrismaClient();
-const app = createApp(createPrismaContainer(prisma, env), { corsOrigin: env.CORS_ORIGIN });
+const app = createApp(createPrismaContainer(prisma, env), {
+  corsOrigin: env.CORS_ORIGIN,
+  trustProxy: env.NODE_ENV === 'production',
+});
 
 const server = app.listen(env.PORT, () => {
   console.info(`API da Loja de Maquiagens em http://localhost:${env.PORT}/api`);

@@ -17,6 +17,7 @@ import {
   InMemoryStockWriter,
   InMemoryUnitOfWork,
 } from './InMemoryInventoryRepositories.js';
+import { InMemoryOrderRepository } from './InMemoryOrderRepository.js';
 import { InMemoryUserRepository } from './InMemoryUserRepository.js';
 
 export const PASSWORD = 'Senha1234';
@@ -39,13 +40,27 @@ export function createMemoryRepositories() {
   const users = new InMemoryUserRepository();
   const stockMovements = new InMemoryStockMovementRepository(products, users);
   const customers = new InMemoryCustomerRepository();
+  const orders = new InMemoryOrderRepository(products, customers, users);
+  customers.countOrders = (id) => orders.all().filter((o) => o.customerId === id).length;
+  stockMovements.orderCodeOf = (id) => orders.all().find((o) => o.id === id)?.code ?? null;
   const stock = new InMemoryStockWriter(products);
-  const unitOfWork = new InMemoryUnitOfWork({ stock, stockMovements, customers }, [
+  const unitOfWork = new InMemoryUnitOfWork({ stock, stockMovements, customers, orders }, [
     products,
     stockMovements,
     customers,
+    orders,
   ]);
-  return { users, categories, brands, tags, products, stockMovements, customers, unitOfWork };
+  return {
+    users,
+    categories,
+    brands,
+    tags,
+    products,
+    stockMovements,
+    customers,
+    orders,
+    unitOfWork,
+  };
 }
 
 export type MemoryRepositories = ReturnType<typeof createMemoryRepositories>;
@@ -67,7 +82,10 @@ export async function createTestContext(): Promise<TestContext> {
     tokens: new JwtTokenService('segredo-de-teste-com-mais-de-32-caracteres!!', '1h'),
     pricing: new MarkupPricing(45),
   });
-  const app = createApp(container, { corsOrigin: 'http://localhost:5173' });
+  const app = createApp(container, {
+    corsOrigin: 'http://localhost:5173',
+    publicOrdersPer15Min: 1000,
+  });
 
   const passwordHash = await hasher.hash(PASSWORD);
   await repos.users.create({

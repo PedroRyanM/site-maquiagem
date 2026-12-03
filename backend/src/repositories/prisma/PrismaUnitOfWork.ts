@@ -6,6 +6,7 @@ import {
   PrismaStockMovementRepository,
   PrismaStockWriter,
 } from './PrismaInventoryRepositories.js';
+import { PrismaOrderRepository } from './PrismaOrderRepository.js';
 
 /** Cria os repositórios apontando para o cliente da transação (`tx`). */
 export function createTransactionalRepositories(
@@ -15,6 +16,7 @@ export function createTransactionalRepositories(
     stock: new PrismaStockWriter(tx),
     stockMovements: new PrismaStockMovementRepository(tx),
     customers: new PrismaCustomerRepository(tx),
+    orders: new PrismaOrderRepository(tx),
   };
 }
 

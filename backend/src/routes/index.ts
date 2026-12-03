@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 
 import type { Container } from '../container.js';
 import type { TaxonomyController } from '../controllers/TaxonomyController.js';
@@ -10,11 +11,26 @@ import { authenticate, authorize } from '../middlewares/auth.js';
  *  - /api/auth/*    → login
  *  - demais         → exigem token; `authorize` restringe por perfil
  */
-export function createRouter({ controllers: c, infra }: Container): Router {
+export interface RouterOptions {
+  publicOrdersPer15Min: number;
+}
+
+export function createRouter(
+  { controllers: c, infra }: Container,
+  options: RouterOptions = { publicOrdersPer15Min: 20 },
+): Router {
   const router = Router();
   const auth = authenticate(infra.tokens);
   const admin = authorize('ADMIN');
   const staff = authorize('ADMIN', 'OPERADOR');
+  // Evita envio em massa de pedidos falsos pela vitrine (por IP).
+  const publicOrderLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: options.publicOrdersPer15Min,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: { code: 'TOO_MANY_REQUESTS', message: 'Muitos pedidos. Tente mais tarde.' } },
+  });
 
   router.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -26,6 +42,8 @@ export function createRouter({ controllers: c, infra }: Container): Router {
   router.get('/public/categories', c.categories.all);
   router.get('/public/brands', c.brands.all);
   router.get('/public/tags', c.tags.all);
+  router.post('/public/orders', publicOrderLimit, c.orders.createPublic);
+  router.get('/public/orders/:code', c.orders.receipt);
 
   // ---------- Autenticação ----------
   router.post('/auth/login', c.auth.login);
@@ -67,6 +85,12 @@ export function createRouter({ controllers: c, infra }: Container): Router {
   router.get('/customers/:id', auth, staff, c.customers.get);
   router.post('/customers', auth, staff, c.customers.create);
   router.patch('/customers/:id', auth, staff, c.customers.update);
+  // ---------- Pedidos ----------
+  router.get('/orders', auth, staff, c.orders.list);
+  router.get('/orders/:id', auth, staff, c.orders.get);
+  router.post('/orders', auth, staff, c.orders.create);
+  router.patch('/orders/:id/status', auth, staff, c.orders.changeStatus);
+
   router.post('/customers/:id/anonymize', auth, admin, c.customers.anonymize);
   router.delete('/customers/:id', auth, admin, c.customers.remove);
 
