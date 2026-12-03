@@ -1,0 +1,189 @@
+// Schema do banco da Loja de Maquiagens.
+// 9 models | 1:N: Category→Product, Brand→Product, Customer→Order, Order→OrderItem...
+// N:N: Product↔Tag (tabela implícita) e Order↔Product (tabela explícita OrderItem, com atributos)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERADOR
+}
+
+enum OrderStatus {
+  PENDENTE
+  CONFIRMADO
+  ENTREGUE
+  CANCELADO
+}
+
+enum SalesChannel {
+  SITE
+  WHATSAPP
+  INSTAGRAM
+  PRESENCIAL
+}
+
+enum PaymentMethod {
+  PIX
+  CARTAO
+  DINHEIRO
+}
+
+enum MovementType {
+  ENTRADA
+  SAIDA
+  AJUSTE
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(OPERADOR)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  orders         Order[]
+  stockMovements StockMovement[]
+
+  @@map("users")
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  products  Product[]
+
+  @@map("categories")
+}
+
+model Brand {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  products  Product[]
+
+  @@map("brands")
+}
+
+model Tag {
+  id       String    @id @default(uuid())
+  name     String
+  slug     String    @unique
+  products Product[]
+
+  @@map("tags")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String   @default("")
+  imageUrl    String?  @map("image_url")
+  costPrice   Decimal  @map("cost_price") @db.Decimal(10, 2)
+  salePrice   Decimal  @map("sale_price") @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  minStock    Int      @default(0) @map("min_stock")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  categoryId String   @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id])
+  brandId    String   @map("brand_id")
+  brand      Brand    @relation(fields: [brandId], references: [id])
+
+  tags           Tag[]
+  orderItems     OrderItem[]
+  stockMovements StockMovement[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([name])
+  @@map("products")
+}
+
+/// Dados mínimos (LGPD): nome e telefone para contato sobre o pedido.
+model Customer {
+  id           String    @id @default(uuid())
+  name         String
+  phone        String
+  email        String?
+  consentAt    DateTime  @map("consent_at")
+  anonymizedAt DateTime? @map("anonymized_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  orders       Order[]
+
+  @@index([phone])
+  @@map("customers")
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  code          String        @unique
+  channel       SalesChannel
+  status        OrderStatus   @default(PENDENTE)
+  paymentMethod PaymentMethod @map("payment_method")
+  total         Decimal       @db.Decimal(10, 2)
+  notes         String        @default("")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  confirmedAt   DateTime?     @map("confirmed_at")
+
+  customerId  String  @map("customer_id")
+  customer    Customer @relation(fields: [customerId], references: [id])
+  createdById String? @map("created_by_id")
+  createdBy   User?   @relation(fields: [createdById], references: [id])
+
+  items          OrderItem[]
+  stockMovements StockMovement[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+/// Tabela associativa N:N entre Order e Product com preço/custo congelados.
+model OrderItem {
+  orderId   String  @map("order_id")
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
+  unitCost  Decimal @map("unit_cost") @db.Decimal(10, 2)
+
+  @@id([orderId, productId])
+  @@map("order_items")
+}
+
+model StockMovement {
+  id           String       @id @default(uuid())
+  type         MovementType
+  quantity     Int
+  balanceAfter Int          @map("balance_after")
+  reason       String       @default("")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id])
+  userId    String? @map("user_id")
+  user      User?   @relation(fields: [userId], references: [id])
+  orderId   String? @map("order_id")
+  order     Order?  @relation(fields: [orderId], references: [id])
+
+  @@index([productId])
+  @@map("stock_movements")
+}
