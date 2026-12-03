@@ -5,6 +5,7 @@ import { AuthController } from './controllers/AuthController.js';
 import { CustomerController } from './controllers/CustomerController.js';
 import { InventoryController } from './controllers/InventoryController.js';
 import { OrderController } from './controllers/OrderController.js';
+import { ReportController } from './controllers/ReportController.js';
 import { ProductController } from './controllers/ProductController.js';
 import { TaxonomyController } from './controllers/TaxonomyController.js';
 import { UserController } from './controllers/UserController.js';
@@ -17,6 +18,7 @@ import type {
   IStockMovementRepository,
 } from './interfaces/IInventoryRepositories.js';
 import type { IOrderRepository } from './interfaces/IOrderRepository.js';
+import type { IReportRepository } from './interfaces/IReportRepository.js';
 import type { IUnitOfWork } from './interfaces/IUnitOfWork.js';
 import type { IUserRepository } from './interfaces/IUserRepository.js';
 import type { IPasswordHasher, ITokenService } from './interfaces/security.js';
@@ -26,6 +28,7 @@ import {
 } from './repositories/prisma/PrismaInventoryRepositories.js';
 import { PrismaOrderRepository } from './repositories/prisma/PrismaOrderRepository.js';
 import { PrismaProductRepository } from './repositories/prisma/PrismaProductRepository.js';
+import { PrismaReportRepository } from './repositories/prisma/PrismaReportRepository.js';
 import {
   PrismaBrandRepository,
   PrismaCategoryRepository,
@@ -37,6 +40,7 @@ import { AuthService } from './services/AuthService.js';
 import { CustomerService } from './services/CustomerService.js';
 import { InventoryService } from './services/InventoryService.js';
 import { OrderService } from './services/OrderService.js';
+import { ReportService } from './services/ReportService.js';
 import { ProductService } from './services/ProductService.js';
 import { TaxonomyService } from './services/TaxonomyService.js';
 import { UserService } from './services/UserService.js';
@@ -53,6 +57,7 @@ export interface Repositories {
   stockMovements: IStockMovementRepository;
   customers: ICustomerRepository;
   orders: IOrderRepository;
+  reports: IReportRepository;
   unitOfWork: IUnitOfWork;
 }
 
@@ -91,6 +96,7 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
       new OrderStatusMachine(),
       stockOperations,
     ),
+    reports: new ReportService(repos.reports, repos.products),
   };
 
   const controllers = {
@@ -103,6 +109,7 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
     inventory: new InventoryController(services.inventory),
     customers: new CustomerController(services.customers),
     orders: new OrderController(services.orders),
+    reports: new ReportController(services.reports),
   };
 
   return { repos, infra, services, controllers };
@@ -122,6 +129,7 @@ export function createPrismaContainer(prisma: PrismaClient, env: Env): Container
       stockMovements: new PrismaStockMovementRepository(prisma),
       customers: new PrismaCustomerRepository(prisma),
       orders: new PrismaOrderRepository(prisma),
+      reports: new PrismaReportRepository(prisma, env.APP_TIMEZONE),
       unitOfWork: new PrismaUnitOfWork(prisma),
     },
     {

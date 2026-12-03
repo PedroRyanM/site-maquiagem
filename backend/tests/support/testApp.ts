@@ -18,6 +18,7 @@ import {
   InMemoryUnitOfWork,
 } from './InMemoryInventoryRepositories.js';
 import { InMemoryOrderRepository } from './InMemoryOrderRepository.js';
+import { InMemoryReportRepository } from './InMemoryReportRepository.js';
 import { InMemoryUserRepository } from './InMemoryUserRepository.js';
 
 export const PASSWORD = 'Senha1234';
@@ -59,6 +60,7 @@ export function createMemoryRepositories() {
     stockMovements,
     customers,
     orders,
+    reports: new InMemoryReportRepository(orders, products),
     unitOfWork,
   };
 }

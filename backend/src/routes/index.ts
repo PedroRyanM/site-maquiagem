@@ -85,6 +85,9 @@ export function createRouter(
   router.get('/customers/:id', auth, staff, c.customers.get);
   router.post('/customers', auth, staff, c.customers.create);
   router.patch('/customers/:id', auth, staff, c.customers.update);
+  // ---------- Relatórios (lucro e margem só aparecem para ADMIN) ----------
+  router.get('/reports/dashboard', auth, staff, c.reports.dashboard);
+
   // ---------- Pedidos ----------
   router.get('/orders', auth, staff, c.orders.list);
   router.get('/orders/:id', auth, staff, c.orders.get);

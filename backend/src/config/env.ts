@@ -15,6 +15,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   PRICING_STRATEGY: z.enum(['MARKUP', 'MARGIN']).default('MARKUP'),
   PRICING_PERCENT: z.coerce.number().min(0).max(1000).default(45),
+  APP_TIMEZONE: z.string().default('America/Sao_Paulo'),
 });
 
 export type Env = z.infer<typeof envSchema>;
