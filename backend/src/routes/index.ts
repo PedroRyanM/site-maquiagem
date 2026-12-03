@@ -58,5 +58,17 @@ export function createRouter({ controllers: c, infra }: Container): Router {
   taxonomyRoutes('brands', c.brands);
   taxonomyRoutes('tags', c.tags);
 
+  // ---------- Estoque ----------
+  router.get('/inventory/movements', auth, staff, c.inventory.history);
+  router.post('/inventory/movements', auth, staff, c.inventory.move);
+
+  // ---------- Clientes (anonimizar/excluir: só ADMIN) ----------
+  router.get('/customers', auth, staff, c.customers.list);
+  router.get('/customers/:id', auth, staff, c.customers.get);
+  router.post('/customers', auth, staff, c.customers.create);
+  router.patch('/customers/:id', auth, staff, c.customers.update);
+  router.post('/customers/:id/anonymize', auth, admin, c.customers.anonymize);
+  router.delete('/customers/:id', auth, admin, c.customers.remove);
+
   return router;
 }

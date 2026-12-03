@@ -11,6 +11,12 @@ import {
   InMemoryProductRepository,
   InMemoryTaxonomyRepository,
 } from './InMemoryCatalogRepositories.js';
+import {
+  InMemoryCustomerRepository,
+  InMemoryStockMovementRepository,
+  InMemoryStockWriter,
+  InMemoryUnitOfWork,
+} from './InMemoryInventoryRepositories.js';
 import { InMemoryUserRepository } from './InMemoryUserRepository.js';
 
 export const PASSWORD = 'Senha1234';
@@ -30,7 +36,16 @@ export function createMemoryRepositories() {
   );
   const products = new InMemoryProductRepository(categories, brands, tags);
   holder.products = products;
-  return { users: new InMemoryUserRepository(), categories, brands, tags, products };
+  const users = new InMemoryUserRepository();
+  const stockMovements = new InMemoryStockMovementRepository(products, users);
+  const customers = new InMemoryCustomerRepository();
+  const stock = new InMemoryStockWriter(products);
+  const unitOfWork = new InMemoryUnitOfWork({ stock, stockMovements, customers }, [
+    products,
+    stockMovements,
+    customers,
+  ]);
+  return { users, categories, brands, tags, products, stockMovements, customers, unitOfWork };
 }
 
 export type MemoryRepositories = ReturnType<typeof createMemoryRepositories>;

@@ -2,21 +2,36 @@ import type { PrismaClient } from '@prisma/client';
 
 import type { Env } from './config/env.js';
 import { AuthController } from './controllers/AuthController.js';
+import { CustomerController } from './controllers/CustomerController.js';
+import { InventoryController } from './controllers/InventoryController.js';
 import { ProductController } from './controllers/ProductController.js';
 import { TaxonomyController } from './controllers/TaxonomyController.js';
 import { UserController } from './controllers/UserController.js';
 import { type PricingStrategy, createPricingStrategy } from './domain/pricing/PricingStrategy.js';
+import { createStockOperations } from './domain/stock/StockOperation.js';
 import type { IProductRepository, ITaxonomyRepository } from './interfaces/ICatalogRepositories.js';
+import type {
+  ICustomerRepository,
+  IStockMovementRepository,
+} from './interfaces/IInventoryRepositories.js';
+import type { IUnitOfWork } from './interfaces/IUnitOfWork.js';
 import type { IUserRepository } from './interfaces/IUserRepository.js';
 import type { IPasswordHasher, ITokenService } from './interfaces/security.js';
+import {
+  PrismaCustomerRepository,
+  PrismaStockMovementRepository,
+} from './repositories/prisma/PrismaInventoryRepositories.js';
 import { PrismaProductRepository } from './repositories/prisma/PrismaProductRepository.js';
 import {
   PrismaBrandRepository,
   PrismaCategoryRepository,
   PrismaTagRepository,
 } from './repositories/prisma/PrismaTaxonomyRepositories.js';
+import { PrismaUnitOfWork } from './repositories/prisma/PrismaUnitOfWork.js';
 import { PrismaUserRepository } from './repositories/prisma/PrismaUserRepository.js';
 import { AuthService } from './services/AuthService.js';
+import { CustomerService } from './services/CustomerService.js';
+import { InventoryService } from './services/InventoryService.js';
 import { ProductService } from './services/ProductService.js';
 import { TaxonomyService } from './services/TaxonomyService.js';
 import { UserService } from './services/UserService.js';
@@ -30,6 +45,9 @@ export interface Repositories {
   brands: ITaxonomyRepository;
   tags: ITaxonomyRepository;
   products: IProductRepository;
+  stockMovements: IStockMovementRepository;
+  customers: ICustomerRepository;
+  unitOfWork: IUnitOfWork;
 }
 
 export interface Infrastructure {
@@ -57,6 +75,12 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
       repos.tags,
       infra.pricing,
     ),
+    inventory: new InventoryService(
+      repos.unitOfWork,
+      repos.stockMovements,
+      createStockOperations(),
+    ),
+    customers: new CustomerService(repos.customers),
   };
 
   const controllers = {
@@ -66,6 +90,8 @@ export function createContainer(repos: Repositories, infra: Infrastructure) {
     brands: new TaxonomyController(services.brands),
     tags: new TaxonomyController(services.tags),
     products: new ProductController(services.products),
+    inventory: new InventoryController(services.inventory),
+    customers: new CustomerController(services.customers),
   };
 
   return { repos, infra, services, controllers };
@@ -82,6 +108,9 @@ export function createPrismaContainer(prisma: PrismaClient, env: Env): Container
       brands: new PrismaBrandRepository(prisma),
       tags: new PrismaTagRepository(prisma),
       products: new PrismaProductRepository(prisma),
+      stockMovements: new PrismaStockMovementRepository(prisma),
+      customers: new PrismaCustomerRepository(prisma),
+      unitOfWork: new PrismaUnitOfWork(prisma),
     },
     {
       hasher: new BcryptPasswordHasher(),
