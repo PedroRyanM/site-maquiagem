@@ -13,10 +13,10 @@ type Filters = Record<string, string | number | boolean | undefined>;
  */
 export function usePaginatedList<T, F extends Filters = Filters>(
   fetcher: (params: ListParams, signal: AbortSignal) => Promise<Paginated<T>>,
-  options: { pageSize?: number; initialFilters?: F } = {},
+  options: { pageSize?: number; initialFilters?: F; initialSearch?: string } = {},
 ) {
   const [page, setPage] = useState(1);
-  const [search, setSearchState] = useState('');
+  const [search, setSearchState] = useState(options.initialSearch ?? '');
   const [filters, setFiltersState] = useState<F>(options.initialFilters ?? ({} as F));
   const debouncedSearch = useDebounce(search);
   const pageSize = options.pageSize ?? 10;

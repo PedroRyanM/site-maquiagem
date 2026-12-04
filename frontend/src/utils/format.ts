@@ -63,3 +63,9 @@ export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: 'Administração',
   OPERADOR: 'Atendimento',
 };
+
+/** Data local no formato AAAA-MM-DD (sem converter para UTC). */
+export function toDateKey(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

@@ -5,7 +5,17 @@ import { CartProvider } from './contexts/CartContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
+import { CustomersPage } from './pages/admin/CustomersPage';
+import { DashboardPage } from './pages/admin/DashboardPage';
+import { InventoryPage } from './pages/admin/InventoryPage';
 import { LoginPage } from './pages/admin/LoginPage';
+import { OrderDetailPage } from './pages/admin/OrderDetailPage';
+import { OrderFormPage } from './pages/admin/OrderFormPage';
+import { OrdersPage } from './pages/admin/OrdersPage';
+import { ProductFormPage } from './pages/admin/ProductFormPage';
+import { ProductsPage } from './pages/admin/ProductsPage';
+import { TaxonomiesPage } from './pages/admin/TaxonomiesPage';
+import { UsersPage } from './pages/admin/UsersPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CartPage } from './pages/public/CartPage';
 import { CheckoutPage } from './pages/public/CheckoutPage';
@@ -42,6 +52,46 @@ export function App() {
                   </ProtectedRoute>
                 }
               >
+                <Route index element={<DashboardPage />} />
+                <Route path="pedidos" element={<OrdersPage />} />
+                <Route path="pedidos/novo" element={<OrderFormPage />} />
+                <Route path="pedidos/:id" element={<OrderDetailPage />} />
+                <Route path="produtos" element={<ProductsPage />} />
+                <Route path="estoque" element={<InventoryPage />} />
+                <Route path="clientes" element={<CustomersPage />} />
+                {/* Rotas só de ADMIN: protegidas também na API */}
+                <Route
+                  path="produtos/novo"
+                  element={
+                    <ProtectedRoute roles={['ADMIN']}>
+                      <ProductFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="produtos/:id"
+                  element={
+                    <ProtectedRoute roles={['ADMIN']}>
+                      <ProductFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="catalogo"
+                  element={
+                    <ProtectedRoute roles={['ADMIN']}>
+                      <TaxonomiesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="usuarios"
+                  element={
+                    <ProtectedRoute roles={['ADMIN']}>
+                      <UsersPage />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
