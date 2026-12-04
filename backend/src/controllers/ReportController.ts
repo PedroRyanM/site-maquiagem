@@ -3,11 +3,12 @@ import { z } from 'zod';
 
 import { currentUser } from '../middlewares/auth.js';
 import { ReportService } from '../services/ReportService.js';
+import { localDateSchema } from '../validators/common.js';
 import { validate } from '../validators/validate.js';
 
 const rangeQuerySchema = z.object({
-  from: z.coerce.date({ error: 'Data inicial inválida.' }).optional(),
-  to: z.coerce.date({ error: 'Data final inválida.' }).optional(),
+  from: localDateSchema.optional(),
+  to: localDateSchema.optional(),
 });
 
 export class ReportController {

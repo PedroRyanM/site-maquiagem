@@ -38,3 +38,20 @@ export const nameSchema = z
   .trim()
   .min(2, 'Mínimo de 2 caracteres.')
   .max(120, 'Máximo de 120 caracteres.');
+
+/**
+ * Data no formato AAAA-MM-DD interpretada no fuso LOCAL do servidor (horário de Brasília).
+ * `new Date('2026-12-03')` seria meia-noite UTC, que em Brasília ainda é o dia 2.
+ */
+export const localDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato AAAA-MM-DD.')
+  .transform((value, ctx) => {
+    const [y, m, d] = value.split('-').map(Number) as [number, number, number];
+    const date = new Date(y, m - 1, d);
+    if (date.getMonth() !== m - 1 || date.getDate() !== d) {
+      ctx.addIssue({ code: 'custom', message: 'Data inválida.' });
+      return z.NEVER;
+    }
+    return date;
+  });
