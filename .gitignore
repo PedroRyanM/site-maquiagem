@@ -1,0 +1,22 @@
+# Dependências, build e cache do Vite
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+.eslintcache
+
+# Configuração local
+.env
+.env.*
+*.local
+!.env.example
+
+# Logs e arquivos locais
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
