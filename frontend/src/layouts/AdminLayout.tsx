@@ -25,7 +25,10 @@ export function AdminLayout() {
         Pular para o conteúdo
       </a>
       <aside className="admin-nav">
-        <p className="admin-nav__store">{STORE.name}</p>
+        <p className="admin-nav__store">
+          <img className="emblem" src="/marca/emblema.webp" alt="" width={36} height={36} />
+          {STORE.name}
+        </p>
         <nav aria-label="Painel">
           <ul>
             {LINKS.filter((l) => !l.roles || hasRole(...l.roles)).map((link) => (

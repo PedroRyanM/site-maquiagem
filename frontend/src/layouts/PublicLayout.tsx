@@ -12,6 +12,7 @@ export function PublicLayout() {
       </a>
       <header className="shop-header">
         <Link to="/" className="wordmark">
+          <img className="emblem" src="/marca/emblema.webp" alt="" width={36} height={36} />
           {STORE.name}
         </Link>
         <nav className="shop-header__nav" aria-label="Loja">

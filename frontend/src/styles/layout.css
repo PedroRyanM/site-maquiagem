@@ -105,10 +105,21 @@
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
+  align-content: start;
   background: var(--powder);
 }
 .login__art {
-  display: none;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1.25rem 0.5rem;
+  background: var(--paper);
+}
+.login__logo {
+  width: min(200px, 60%);
+  height: auto;
+  /* bordas esfumadas: a logo parece impressa no painel, sem moldura */
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 70%, transparent 100%);
 }
 .login__form {
   width: min(420px, 100%);
@@ -121,12 +132,14 @@
 @media (min-width: 860px) {
   .login {
     grid-template-columns: 1fr 1fr;
+    align-content: stretch;
   }
   .login__art {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    background: var(--aubergine);
+    align-self: stretch;
+    padding: 3rem;
+  }
+  .login__logo {
+    width: min(360px, 72%);
   }
 }
 
@@ -222,4 +235,15 @@
   .shop-header__nav a:not(.bag-link) {
     display: none;
   }
+}
+
+/* ---------------- Logo (emblema) ---------------- */
+.emblem {
+  width: 36px;
+  height: 36px;
+  margin-right: 0.5rem;
+  display: inline-block;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
 }

@@ -2,7 +2,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { Field } from '../../components/Field';
-import { Swatch } from '../../components/Swatch';
 import { STORE } from '../../config';
 import { useAuth } from '../../contexts/AuthContext';
 import { useForm } from '../../hooks/useForm';
@@ -27,8 +26,14 @@ export function LoginPage() {
 
   return (
     <main className="login">
-      <div className="login__art" aria-hidden="true">
-        <Swatch name="Framboesa" size="lg" />
+      <div className="login__art">
+        <img
+          className="login__logo"
+          src="/marca/bellafemme.webp"
+          alt={`Logo da ${STORE.name}`}
+          width={820}
+          height={575}
+        />
       </div>
       <form className="login__form" onSubmit={submit} noValidate>
         <h1>Área da equipe</h1>
