@@ -1,0 +1,249 @@
+/* ================================================================
+   Estrutura: vitrine (pública) e painel (equipe)
+   ================================================================ */
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 60;
+  background: var(--aubergine);
+  color: var(--white);
+  padding: 0.5rem 1rem;
+}
+.skip:focus {
+  left: 0.5rem;
+}
+
+/* ---------------- Vitrine ---------------- */
+.shop {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: rgb(251 247 248 / 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mauve-mist);
+}
+.wordmark {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  color: var(--aubergine);
+  text-decoration: none;
+}
+.shop-header__nav {
+  flex: none;
+  display: flex;
+  gap: 0.25rem;
+}
+.shop-header__nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  color: var(--aubergine);
+  text-decoration: none;
+  font-weight: 600;
+}
+.shop-header__nav a.active {
+  background: var(--mauve-mist);
+}
+.bag-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--raspberry);
+  color: var(--white);
+  font-size: var(--step--1);
+}
+.shop-main {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem;
+}
+.shop-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  background: var(--aubergine);
+  color: var(--mauve-mist);
+  font-size: var(--step--1);
+}
+.shop-footer p {
+  margin: 0;
+}
+.shop-footer nav {
+  display: flex;
+  gap: 1.25rem;
+}
+.shop-footer a {
+  color: var(--white);
+}
+
+/* ---------------- Login ---------------- */
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  align-content: start;
+  background: var(--powder);
+}
+.login__art {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1.25rem 0.5rem;
+  background: var(--paper);
+}
+.login__logo {
+  width: min(200px, 60%);
+  height: auto;
+  /* bordas esfumadas: a logo parece impressa no painel, sem moldura */
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 70%, transparent 100%);
+}
+.login__form {
+  width: min(420px, 100%);
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+.login__form .btn {
+  width: 100%;
+}
+@media (min-width: 860px) {
+  .login {
+    grid-template-columns: 1fr 1fr;
+    align-content: stretch;
+  }
+  .login__art {
+    align-self: stretch;
+    padding: 3rem;
+  }
+  .login__logo {
+    width: min(360px, 72%);
+  }
+}
+
+/* ---------------- Painel ---------------- */
+.admin {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.admin-nav {
+  background: var(--aubergine);
+  color: var(--mauve-mist);
+  padding: 0.75rem 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.admin-nav__store {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  color: var(--white);
+}
+.admin-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admin-nav a {
+  display: block;
+  white-space: nowrap;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-pill);
+  color: var(--mauve-mist);
+  text-decoration: none;
+  font-weight: 600;
+}
+.admin-nav a:hover {
+  color: var(--white);
+}
+.admin-nav a.active {
+  background: var(--raspberry);
+  color: var(--white);
+}
+.admin-nav__user {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--step--1);
+}
+.admin-nav__user p {
+  margin: 0;
+  display: grid;
+  color: var(--white);
+}
+.admin-nav__user span {
+  color: var(--blush);
+}
+.admin-nav__logout {
+  background: transparent;
+  color: var(--white);
+  border-color: rgb(255 255 255 / 0.35);
+}
+.admin-main {
+  padding: clamp(1rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .admin {
+    grid-template-columns: 240px 1fr;
+  }
+  .admin-nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    grid-template-rows: auto 1fr auto;
+    padding: 1.5rem 1rem;
+  }
+  .admin-nav ul {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .admin-nav__user {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 599px) {
+  .shop-header__nav a:not(.bag-link) {
+    display: none;
+  }
+}
+
+/* ---------------- Logo (emblema) ---------------- */
+.emblem {
+  width: 36px;
+  height: 36px;
+  margin-right: 0.5rem;
+  display: inline-block;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}
