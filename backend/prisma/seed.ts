@@ -1,6 +1,7 @@
 /**
- * Seed com dados 100% FICTÍCIOS (marcas, clientes e pedidos inventados).
- * Nenhum dado real de clientes ou do parceiro deve entrar aqui (LGPD).
+ * Seed: catálogo com os produtos reais da revenda (nomes e fotos), mas com custos e estoques
+ * FICTÍCIOS; clientes e pedidos 100% inventados.
+ * Nenhum dado real de clientes deve entrar aqui (LGPD).
  *
  * Executar: npm run prisma:seed -w backend
  */
@@ -8,6 +9,8 @@ import 'dotenv/config';
 
 import { PrismaClient, type Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+
+import { brands, categories, products, tags } from './seed-data.js';
 
 const prisma = new PrismaClient();
 
@@ -22,211 +25,6 @@ const slugify = (text: string): string =>
     .replace(/(^-|-$)/g, '');
 
 const price = (cost: number): number => Math.round(cost * MARKUP * 100) / 100;
-
-const categories = ['Rosto', 'Olhos', 'Lábios', 'Unhas', 'Pincéis e Acessórios', 'Skincare'];
-const brands = ['Aurora Beauty', 'Flor de Lis Cosméticos', 'Brilho Natural', 'Lumi Make'];
-const tags = [
-  'Vegano',
-  'Cruelty-free',
-  'À prova d’água',
-  'Pele oleosa',
-  'Pele seca',
-  'Longa duração',
-];
-
-type SeedProduct = {
-  name: string;
-  category: string;
-  brand: string;
-  cost: number;
-  stock: number;
-  minStock: number;
-  tags: string[];
-  description: string;
-};
-
-const products: SeedProduct[] = [
-  {
-    name: 'Base Líquida Matte 30ml',
-    category: 'Rosto',
-    brand: 'Aurora Beauty',
-    cost: 32.9,
-    stock: 14,
-    minStock: 4,
-    tags: ['Pele oleosa', 'Longa duração'],
-    description: 'Base de cobertura média com acabamento matte.',
-  },
-  {
-    name: 'Corretivo Cremoso',
-    category: 'Rosto',
-    brand: 'Lumi Make',
-    cost: 18.5,
-    stock: 20,
-    minStock: 5,
-    tags: ['Vegano'],
-    description: 'Corretivo de alta cobertura para olheiras.',
-  },
-  {
-    name: 'Pó Compacto Translúcido',
-    category: 'Rosto',
-    brand: 'Brilho Natural',
-    cost: 22.0,
-    stock: 3,
-    minStock: 5,
-    tags: ['Pele oleosa'],
-    description: 'Sela a maquiagem e controla o brilho.',
-  },
-  {
-    name: 'Blush Pêssego',
-    category: 'Rosto',
-    brand: 'Flor de Lis Cosméticos',
-    cost: 15.9,
-    stock: 12,
-    minStock: 3,
-    tags: ['Cruelty-free'],
-    description: 'Blush compacto de cor suave.',
-  },
-  {
-    name: 'Iluminador Dourado',
-    category: 'Rosto',
-    brand: 'Aurora Beauty',
-    cost: 24.9,
-    stock: 9,
-    minStock: 3,
-    tags: ['Vegano', 'Cruelty-free'],
-    description: 'Iluminador em pó com brilho dourado.',
-  },
-  {
-    name: 'Máscara de Cílios Volume',
-    category: 'Olhos',
-    brand: 'Lumi Make',
-    cost: 19.9,
-    stock: 25,
-    minStock: 6,
-    tags: ['À prova d’água', 'Longa duração'],
-    description: 'Máscara para volume e curvatura.',
-  },
-  {
-    name: 'Delineador Líquido Preto',
-    category: 'Olhos',
-    brand: 'Brilho Natural',
-    cost: 14.5,
-    stock: 0,
-    minStock: 4,
-    tags: ['À prova d’água'],
-    description: 'Ponta fina para traço preciso.',
-  },
-  {
-    name: 'Paleta de Sombras Nude 12 cores',
-    category: 'Olhos',
-    brand: 'Aurora Beauty',
-    cost: 45.0,
-    stock: 7,
-    minStock: 2,
-    tags: ['Cruelty-free'],
-    description: 'Tons neutros mate e cintilantes.',
-  },
-  {
-    name: 'Lápis de Sobrancelha Castanho',
-    category: 'Olhos',
-    brand: 'Flor de Lis Cosméticos',
-    cost: 9.9,
-    stock: 18,
-    minStock: 5,
-    tags: [],
-    description: 'Lápis com escovinha.',
-  },
-  {
-    name: 'Batom Matte Vermelho',
-    category: 'Lábios',
-    brand: 'Lumi Make',
-    cost: 16.9,
-    stock: 22,
-    minStock: 5,
-    tags: ['Longa duração', 'Vegano'],
-    description: 'Batom cremoso de acabamento matte.',
-  },
-  {
-    name: 'Gloss Labial Rosado',
-    category: 'Lábios',
-    brand: 'Brilho Natural',
-    cost: 12.5,
-    stock: 16,
-    minStock: 4,
-    tags: ['Pele seca'],
-    description: 'Gloss hidratante com brilho.',
-  },
-  {
-    name: 'Lip Tint Cereja',
-    category: 'Lábios',
-    brand: 'Aurora Beauty',
-    cost: 13.9,
-    stock: 2,
-    minStock: 4,
-    tags: ['Longa duração'],
-    description: 'Tinta labial de efeito natural.',
-  },
-  {
-    name: 'Esmalte Nude Clássico',
-    category: 'Unhas',
-    brand: 'Flor de Lis Cosméticos',
-    cost: 5.9,
-    stock: 30,
-    minStock: 8,
-    tags: ['Vegano'],
-    description: 'Esmalte cremoso de secagem rápida.',
-  },
-  {
-    name: 'Kit Pincéis 7 peças',
-    category: 'Pincéis e Acessórios',
-    brand: 'Lumi Make',
-    cost: 38.0,
-    stock: 6,
-    minStock: 2,
-    tags: ['Vegano', 'Cruelty-free'],
-    description: 'Pincéis de cerdas sintéticas para rosto e olhos.',
-  },
-  {
-    name: 'Esponja de Maquiagem Gota',
-    category: 'Pincéis e Acessórios',
-    brand: 'Brilho Natural',
-    cost: 7.5,
-    stock: 28,
-    minStock: 6,
-    tags: [],
-    description: 'Esponja macia para base e corretivo.',
-  },
-  {
-    name: 'Hidratante Facial Gel 50g',
-    category: 'Skincare',
-    brand: 'Aurora Beauty',
-    cost: 27.9,
-    stock: 10,
-    minStock: 3,
-    tags: ['Pele oleosa', 'Vegano'],
-    description: 'Hidratação leve, toque seco.',
-  },
-  {
-    name: 'Demaquilante Bifásico 120ml',
-    category: 'Skincare',
-    brand: 'Flor de Lis Cosméticos',
-    cost: 17.9,
-    stock: 11,
-    minStock: 3,
-    tags: ['Pele seca'],
-    description: 'Remove maquiagem à prova d’água.',
-  },
-  {
-    name: 'Primer Facial Pré-maquiagem',
-    category: 'Skincare',
-    brand: 'Lumi Make',
-    cost: 21.0,
-    stock: 8,
-    minStock: 2,
-    tags: ['Pele oleosa', 'Longa duração'],
-    description: 'Prepara a pele e prolonga a maquiagem.',
-  },
-];
 
 const customers = [
   { name: 'Cliente Exemplo Ana', phone: '(62) 90000-0001' },
@@ -298,6 +96,7 @@ async function main(): Promise<void> {
         name: p.name,
         slug: slugify(p.name),
         description: p.description,
+        imageUrl: `/produtos/${p.image}.webp`,
         costPrice: p.cost,
         salePrice: sale,
         stock: p.stock,
