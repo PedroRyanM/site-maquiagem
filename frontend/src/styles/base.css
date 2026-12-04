@@ -416,3 +416,34 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------- Foto do produto ---------------- */
+.photo {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  background: var(--mauve-mist);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo--sm {
+  width: 40px;
+  border-radius: 8px;
+}
+.photo--md {
+  width: 100%;
+}
+.photo--lg {
+  width: 400px;
+  max-width: 100%;
+  border-radius: 24px;
+}
+.photo--muted img {
+  filter: grayscale(0.85);
+  opacity: 0.55;
+}

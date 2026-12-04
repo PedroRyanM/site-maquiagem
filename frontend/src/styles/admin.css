@@ -370,3 +370,6 @@
 .ranking li span:first-of-type {
   flex: 1;
 }
+.form-panel__preview .photo {
+  width: 160px;
+}

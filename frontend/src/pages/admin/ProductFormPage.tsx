@@ -26,7 +26,16 @@ const schema = z
   .object({
     name: z.string().trim().min(2, 'Mínimo de 2 caracteres.').max(120),
     description: z.string().max(2000),
-    imageUrl: z.union([z.literal(''), z.url('Use um endereço que comece com https://')]),
+    imageUrl: z.union([
+      z.literal(''),
+      z
+        .string()
+        .regex(/^\/produtos\/[a-z0-9-]+\.(webp|jpe?g|png)$/, 'Use /produtos/nome-da-foto.webp'),
+      z.url({
+        protocol: /^https$/,
+        error: 'Use /produtos/nome-da-foto.webp ou um endereço https://',
+      }),
+    ]),
     costPrice: money('Informe o custo.'),
     salePrice: z.string(),
     minStock: z.string().regex(/^\d+$/, 'Use um número inteiro.'),

@@ -177,6 +177,9 @@
   color: inherit;
   text-decoration: none;
 }
+.product-card__link .photo {
+  margin-bottom: 0.75rem;
+}
 .product-card__link .swatch {
   width: clamp(96px, 26vw, 132px);
   height: clamp(96px, 26vw, 132px);
