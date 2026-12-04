@@ -1,0 +1,17 @@
+# Banco PostgreSQL para desenvolvimento local: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: loja-maquiagens-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: loja
+      POSTGRES_PASSWORD: loja
+      POSTGRES_DB: loja_maquiagens
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

@@ -1,0 +1,20 @@
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+
+# Variáveis de ambiente (nunca versionar senhas e segredos)
+.env
+.env.*
+!.env.example
+
+# Backups do banco gerados localmente
+backups/
+
+# Logs e arquivos do sistema/editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
