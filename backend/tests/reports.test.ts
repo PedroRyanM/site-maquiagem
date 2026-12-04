@@ -115,6 +115,24 @@ describe('Dashboard (agregações)', () => {
 });
 
 describe('Período do relatório', () => {
+  it('data AAAA-MM-DD da query é o dia LOCAL inteiro (vendas de hoje entram)', async () => {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await sell(1, 'WHATSAPP');
+    const res = await request(ctx.app)
+      .get(`/api/reports/dashboard?from=${today}&to=${today}`)
+      .set(await ctx.auth('ADMIN'));
+    expect(res.body.period).toEqual({ from: today, to: today });
+    expect(res.body.sales.orderCount).toBe(1);
+  });
+
+  it('rejeita data inexistente', async () => {
+    const res = await request(ctx.app)
+      .get('/api/reports/dashboard?from=2026-02-30')
+      .set(await ctx.auth('ADMIN'));
+    expect(res.status).toBe(400);
+  });
+
   it('padrão de 30 dias terminando hoje', () => {
     const now = new Date(2026, 11, 3, 15, 0);
     const range = ReportService.resolveRange(undefined, undefined, now);

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ORDER_STATUSES, PAYMENT_METHODS, SALES_CHANNELS } from '../domain/types.js';
-import { pageQuerySchema } from './common.js';
+import { localDateSchema, pageQuerySchema } from './common.js';
 import { customerSchema } from './inventoryValidators.js';
 
 const itemsSchema = z
@@ -44,8 +44,11 @@ export const changeStatusSchema = z.object({
 export const listOrdersQuerySchema = pageQuerySchema.extend({
   status: z.enum(ORDER_STATUSES).optional(),
   channel: z.enum(SALES_CHANNELS).optional(),
-  from: z.coerce.date().optional(),
-  to: z.coerce.date().optional(),
+  from: localDateSchema.optional(),
+  /** inclui o dia inteiro */
+  to: localDateSchema
+    .transform((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999))
+    .optional(),
   customerId: z.uuid().optional(),
 });
 
