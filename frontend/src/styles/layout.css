@@ -34,12 +34,17 @@
   border-bottom: 1px solid var(--mauve-mist);
 }
 .wordmark {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
   font-family: var(--font-display);
   font-size: var(--step-1);
   color: var(--aubergine);
   text-decoration: none;
 }
 .shop-header__nav {
+  flex: none;
   display: flex;
   gap: 0.25rem;
 }
@@ -211,5 +216,10 @@
   .admin-nav__user {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+@media (max-width: 599px) {
+  .shop-header__nav a:not(.bag-link) {
+    display: none;
   }
 }
