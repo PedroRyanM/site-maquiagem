@@ -56,6 +56,24 @@ describe('Cadastro de produtos', () => {
     expect(missingCategory.status).toBe(400);
   });
 
+  it('aceita foto do próprio site ou https e recusa outros endereços', async () => {
+    const headers = await ctx.auth('ADMIN');
+    const ok = await request(ctx.app)
+      .post('/api/products')
+      .set(headers)
+      .send({ ...newProduct(), imageUrl: '/produtos/gloss-rosado.webp' });
+    expect(ok.status).toBe(201);
+    expect(ok.body.imageUrl).toBe('/produtos/gloss-rosado.webp');
+
+    for (const imageUrl of ['javascript:alert(1)', 'http://site.com/a.jpg', '/../etc/passwd']) {
+      const bad = await request(ctx.app)
+        .post('/api/products')
+        .set(headers)
+        .send({ ...newProduct(), name: 'Outro Gloss', imageUrl });
+      expect(bad.status).toBe(400);
+    }
+  });
+
   it('nome duplicado gera conflito (409)', async () => {
     const res = await request(ctx.app)
       .post('/api/products')

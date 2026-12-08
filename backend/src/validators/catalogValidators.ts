@@ -7,8 +7,13 @@ export const taxonomySchema = z.object({ name: nameSchema.max(60, 'Máximo de 60
 const productFields = z.object({
   name: nameSchema,
   description: z.string().trim().max(2000, 'Máximo de 2000 caracteres.').default(''),
+  /** URL externa (https://...) ou foto guardada no próprio site (/produtos/nome.webp) */
   imageUrl: z
-    .union([z.url('Informe uma URL válida (https://...).'), z.literal('')])
+    .union([
+      z.url({ protocol: /^https$/, error: 'Informe uma URL https:// ou um caminho /produtos/...' }),
+      z.string().regex(/^\/produtos\/[a-z0-9-]+\.(webp|jpe?g|png)$/, 'Caminho de foto inválido.'),
+      z.literal(''),
+    ])
     .nullish()
     .transform((v) => v || null),
   costPrice: moneySchema,
